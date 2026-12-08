@@ -1,0 +1,1 @@
+gMsnTurretShot = D_801C792C + 0x24;

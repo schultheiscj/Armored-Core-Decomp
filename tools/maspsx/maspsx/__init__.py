@@ -165,7 +165,9 @@ def uses_at(line: str) -> bool:
     line = strip_comments(line)
 
     # sw	$2,%lo(s_attr)($3)
-    if match := re.match(r"^s[wbh]\s+(\$[a-z0-9]+),\s*%(?:lo|gp_rel)\(([^(]+)\)\(([^)]+)\)", line):
+    # Here and below swl/swr address like sw: `lwr $3,..` then `swl $3,sym($2)` needs no nop, as the expansion
+    # starts with `lui $at` (retail FDAT_201 func_8006B250).
+    if match := re.match(r"^s(?:[wbh]|wl|wr)\s+(\$[a-z0-9]+),\s*%(?:lo|gp_rel)\(([^(]+)\)\(([^)]+)\)", line):
         return False
 
     # lw	$2,%lo(s_attr)($3)
@@ -178,14 +180,14 @@ def uses_at(line: str) -> bool:
     # sw	$2,D_801813A4
     # sw	$3,g_CurrentRoom+40
     # sw	$2,D_us_8017863C.4
-    if match := re.match(r"^s[wbh]\s+(\$[a-z0-9]+),\s*(-?[A-z0-9_.+]+)$", line):
+    if match := re.match(r"^s(?:[wbh]|wl|wr)\s+(\$[a-z0-9]+),\s*(-?[A-z0-9_.+]+)$", line):
         operand = match.group(2)
         if not is_number(operand):
             return True
 
     # sb	$2,g_InputSaveName($3)
     # sw	$2,-26($16)
-    elif match := re.match(r"^s[wbh]\s+(\$[a-z0-9]+),\s*([^(]+)\(([^)]+)\)", line):
+    elif match := re.match(r"^s(?:[wbh]|wl|wr)\s+(\$[a-z0-9]+),\s*([^(]+)\(([^)]+)\)", line):
         operand = match.group(2)
 
     # lw	$2,-1000($16)
@@ -344,6 +346,10 @@ def get_next_register(reg: str):
         "$18": "$19",  # s2
     }
     next_reg = lut.get(reg)
+    if next_reg is None and re.fullmatch(r"\$\d+", reg) and int(reg[1:]) % 2 == 0 and 2 <= int(reg[1:]) <= 24:
+        # any even general register pairs with the next one (li.d into s4/s5, s6/s7, ...);
+        # not $0 (its pair is $at) nor k0/gp/fp
+        next_reg = "$%d" % (int(reg[1:]) + 1)
     assert next_reg is not None, f"Unknown mapping for {reg}"
     return next_reg
 
@@ -425,6 +431,7 @@ class MaspsxProcessor:
         div_branch_nopad=False,
         global_sbss=False,
         bss_align=False,
+        expand_div_funcs=None,
     ):
         self.lines = [x.strip() for x in lines]
         self.global_sbss = global_sbss
@@ -433,6 +440,9 @@ class MaspsxProcessor:
         self.sdata_limit = sdata_limit
 
         self.expand_div = expand_div
+        # divide expansion for the named functions only (between `.ent NAME` and `.end NAME`)
+        self.expand_div_global = expand_div
+        self.expand_div_funcs = set(expand_div_funcs or ())
         self.expand_li = expand_li
 
         self.nop_at_expansion = nop_at_expansion
@@ -590,6 +600,13 @@ class MaspsxProcessor:
                 if ".end\t__maspsx_include_asm_hack" in line:
                     in_include_asm_hack = False
                 continue
+
+            if self.expand_div_funcs:
+                if line.startswith(".ent\t"):
+                    name = line.split("\t", 1)[1].strip()
+                    self.expand_div = self.expand_div_global or name in self.expand_div_funcs
+                elif line.startswith(".end\t"):
+                    self.expand_div = self.expand_div_global
 
             if is_instruction(line) and self.skip_instructions > 0:
                 self.skip_instructions -= 1

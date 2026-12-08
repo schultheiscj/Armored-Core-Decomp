@@ -1,0 +1,2 @@
+gMsnNodes = 0x801A4C68;
+gMsnActors = 0x801AB748;

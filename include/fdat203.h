@@ -2,6 +2,10 @@
 #define FDAT203_H
 
 #include "common.h"
+/* fork: addition (the next 3 lines) */
+#define RG_GAP_VTX 0x50
+#define RG_GAP_MAT 0x64
+#include "render.h"
 
 /* @types */
 typedef struct Sub8004EE14 {
@@ -587,7 +591,9 @@ typedef struct Sub800771CC {
 typedef struct Elem8008223C {
     u8 _pad0[0x6];
     s16 unk6;
-    u8 _pad8[0xD8];
+    u8 _pad8[0xA]; /* fork: pad split into fields */
+    s16 unk12;
+    u8 _pad14[0xCC];
 } Elem8008223C;
 
 typedef struct Elem8008422C {
@@ -813,7 +819,7 @@ typedef struct Sub8005218C {
 } Sub8005218C;
 
 /* @externs */
-extern u8 D_800895C8;
+extern volatile u8 D_800895C8; /* fork: volatile */
 void func_800309A8(s32 arg0, s32 arg1, void (*arg2)(void));
 s32 func_8004BE10(void);
 extern s32 D_8019B48C;
@@ -821,8 +827,8 @@ extern u16 D_8019B490;
 extern u8 D_80041BC0;
 void func_8004DB64(s16 arg0);
 void func_8004DB90(void);
-s16 func_8004F190(Elem8004F1D4 *arg0, s16 arg1, u8 arg2);
-void func_8004EFC8(void);
+s32 func_8004F190(Elem8004F1D4 *arg0, s32 arg1, s32 arg2); /* fork: when matched: returns s32 (was s16), parameter types corrected */
+void func_8004EFC8(); /* (fork) (): retail takes the motion and the position, which func_8004F240 leaves set */
 s32 func_8004EE68(Obj8004EE14 *arg0);
 s32 func_8004F1D4(Obj8004EE14 *arg0, Sub8004F1D4 *arg1);
 void func_80053DEC(Elem80054008 *arg0);
@@ -839,22 +845,22 @@ extern s32 D_8019D83C;
 extern s32 D_8019D840;
 void func_80072B20(s32 arg0);
 void func_80072B30(s32 arg0);
-void func_80055420(s32 arg0, s32 arg1, Sub8004F1D4 *arg2, Sub8004F1D4 *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8);
+s32 func_80055420(s32 arg0, s32 arg1, Sub8004F1D4 *arg2, Sub8004F1D4 *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8); /* fork: when matched: returns a value (was void) */
 void func_8004EEC4(Obj8004EE14 *arg0);
-void func_80074D40(void);
+s32 func_80074D40(); /* fork: when matched: returns a value (was void), K&R (was a fixed prototype); upstream's callers pass no argument (a0 already holds the actor) */
 s32 func_8004F240(Obj8004EE14 *arg0, Sub8004F1D4 *arg1);
 s32 func_8004F2F0(Obj8004EE14 *arg0, Sub8004F1D4 *arg1, Sub8004F1D4 *arg2);
 s32 func_8004F29C(Obj8004EE14 *arg0, Sub8004F1D4 *arg1);
 void func_800748BC(Obj800732FC *arg0);
-s32 func_8007785C(void);
+s32 func_8007785C(); /* (fork) K&R: retail reads its key from a0, which the matched callers leave set */
 void func_80077AF8(s32 arg0, s32 arg1);
 extern Obj800781F0 *D_80039D18;
 extern Obj800781F0 *D_80039D30;
 void func_80081914(u16 arg0, u16 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 *arg7);
 void func_800787B0(Obj800732FC *arg0);
 void func_800788C0(Obj800732FC *arg0);
-void func_8004EF78(Obj8004EE14 *arg0);
-void func_8007CB90(void);
+s32 func_8004EF78(Obj8004EE14 *arg0); /* (fork) from void: retail returns the done flag */
+void func_8007CB90(); /* (fork) from (void): its matched callers leave the actor in a0 */
 extern u8 D_80194739;
 extern u8 D_8019473A;
 extern s32 *D_8019473C;
@@ -863,9 +869,9 @@ extern u16 D_80194744;
 extern u16 D_80194746;
 extern u16 D_80194748;
 extern s32 D_8019474C;
-void func_80086444(s32 arg0, Obj800825D4 *arg1, Sub8004F1D4 *arg2, u8 arg3, s32 arg4);
-s16 func_8006DB54(s16 arg0, Obj8008825C *arg1);
-void func_80088130(Obj8008825C *arg0, Sub8004F1D4 *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5);
+Obj80085500 *func_80086444(s32 arg0, Obj800825D4 *arg1, Sub8004F1D4 *arg2, s32 arg3, s32 arg4); /* (fork) as FDAT_202 func_80087798 */
+s32 func_8006DB54(s32 arg0, Obj8008825C *arg1); /* fork: when matched: returns s32 (was s16), parameter types corrected */
+Obj80085500 *func_80088130(Obj8008825C *arg0, Sub8004F1D4 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5); /* (fork) as FDAT_202 func_80089484 */
 extern s16 D_8019B494;
 extern s8 D_801C40CC;
 extern s16 D_801C40CE;
@@ -882,7 +888,7 @@ extern u8 D_80041BB8;
 extern u8 D_80041BBA;
 extern u8 D_80041BBB;
 extern u8 D_80041BBD;
-extern u8 D_80041BC2;
+extern volatile u8 D_80041BC2; /* (fork) volatile: the CD callback bumps it */
 extern s8 D_80041BC8;
 extern s8 D_80041BC9;
 extern s8 D_80041BCA;
@@ -901,8 +907,8 @@ void SsSetSerialVol(s32 arg0, s16 arg1, s16 arg2);
 extern u16 D_80041BBE;
 extern u8 D_80041BC1;
 extern s32 D_80041BC4;
-void func_8004DD34(u16 arg0);
-extern Obj80056BEC *D_8019D954;
+void func_8004DD34(s32 arg0); /* (fork) as FDAT_202 func_8004DB18 */
+extern Obj80056BEC *D_8019D954[]; /* fork: array (was a pointer) */
 extern u32 *D_8019D960;
 extern s32 D_801A3D98;
 void DrawSync(s32 arg0);
@@ -914,9 +920,9 @@ s32 func_800162A0(s32 arg0);
 void func_8004D6E4(void);
 void func_80056C84(void);
 void func_80064268(u16 arg0, s32 arg1, s32 arg2);
-void func_80064D58(s32 arg0);
+void func_80064D58(u32 arg0); /* (fork) the mask is shifted unsigned */
 void func_800655BC(u16 arg0, s32 arg1, u16 arg2, s32 arg3);
-s32 func_8007291C(void);
+s32 func_8007291C(); /* (fork) K&R: retail takes its arguments from a0-a3, which the matched caller leaves set */
 s32 func_80073454(s32 arg0, s32 arg1, s32 arg2, Obj8006C9D4 *arg3);
 void func_8006D030(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8006D084(u32 *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -932,13 +938,15 @@ void func_80073E34(Obj800732FC *arg0, Sub8004DE88 *arg1);
 void func_800752C8(Obj8007618C_fdat202 *arg0, s32 arg1, s32 arg2);
 s32 func_800736CC(Obj800732FC *arg0, Sub8004F1D4 *arg1, Sub8004DE88 *arg2, Sub8004DE88 *arg3);
 extern s32 D_8019D838;
+/* fork: addition (the next line) */
+extern SVECTOR D_8008A958, D_8008A960, D_8008A968, D_8008A970; /* the four points under the player's feet (func_80081358) */
 s32 func_80014D78(s32 arg0);
 void func_80077148(Obj80077248 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern Obj80077A7C *D_8019B484;
 extern u8 D_8019B5A8[];
 Obj80077854 *func_80077854(void);
 void func_80077894(Obj80077854 *arg0, u8 *arg1);
-void func_8004CE38(s32 arg0, s32 arg1, Sub8004F1D4 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+s32 func_8004CE38(s32 arg0, s32 arg1, Sub8004F1D4 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6); /* fork: when matched: returns a value (was void) */
 void func_8004D04C(s32 arg0, Sub8004F1D4 *arg1, s32 arg2, s32 arg3);
 void func_8004E0A4(Obj8004DE88 *arg0, Sub8004DE88 *arg1);
 void func_80076338(Obj800732FC *arg0, s32 arg1, s32 arg2, s32 arg3, Sub8004DE88 *arg4, void (*arg5)());
@@ -984,18 +992,18 @@ void func_80055238(void);
 void func_80056B30(void);
 void func_800154D8(u8 *arg0, u8 *arg1, s32 arg2);
 extern s32 D_8019D964[];
-void func_8006DBB8(s32 *arg0, Elem8006DC20 *arg1);
+void func_8006DBB8(); /* fork: (s32 *mask, Area *a); K&R like its FDAT_202 / 204 twins */
 s32 func_80070E60(s32 arg0, s32 arg1);
 Elem80071148 *func_800710D0(s32 arg0);
 extern Elem8006DC20 D_801C40F0[];
 extern s32 D_801DC0F4;
 extern Elem80072A30 D_80194A70[];
 Sub80076F38 *func_80076EBC(Obj80076F38 *arg0, Obj80076F38 *arg1, Sub8004DE88 *arg2);
-void func_80085948(s32 arg0, Sub8004F1D4 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11);
-void func_80085A88(s32, Sub800771CC *, s32, s32, s32, s32, s32, s32, s32, s32);
+Obj80085500 *func_80085948(s32 arg0, Sub8004F1D4 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11); /* fork: when matched: returns a value (was void) */
+void func_80085A88(s32 arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9); /* (fork) */
 void func_8007C740();
 void func_8008001C();
-void func_80080FE4();
+s32 func_80080FE4(Actor *a, s32 msg, ...); /* (fork) from (): retail saves its variable arguments, and returns 0 */
 void func_80081358();
 extern u16 D_8008AC3A;
 extern u16 D_8008C3BC[];
@@ -1036,14 +1044,363 @@ void func_80078258(Obj800732FC *arg0, s32 arg1, s32 arg2);
 void func_800760AC(Obj800732FC *arg0, s32 arg1, s32 arg2, s32 arg3, Sub8004DE88 *arg4, void (*arg5)());
 void func_80079C94();
 void func_8007DB6C();
-void func_8007F414();
+s32 func_8007F414(Actor *a, s32 msg, ...); /* (fork) from (): retail saves its variable arguments, and returns 0 */
 void func_8007F938();
 void func_80084040(Obj80085394 *arg0);
 void func_8007FCCC(Obj800732FC *arg0, s32 arg1, s32 arg2, s32 arg3, Sub8004DE88 *arg4);
-extern s32 D_800895C4;
+extern volatile s32 D_800895C4; /* fork: volatile */
 s32 func_80016278(s32);
 extern s32 D_80089744[];
 void func_800608C4(Sub8005218C *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_8006F2B8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
 
+typedef struct Elem80056B58 {
+    u32 *ot;
+    u8 unk4[0x70];
+    DrawBuf buf;
+} Elem80056B58;
+typedef struct Obj80056B58 {
+    s32 cur;
+    Elem80056B58 unk4[2];
+} Obj80056B58;
+typedef struct CardLink {
+    u8 pad0[0x2F4];
+    s32 rfd;
+    s32 wfd;
+    volatile u16 rx[4];
+    u16 pad304[2];
+    volatile u16 tx[4];
+} CardLink;
+typedef struct CardLinkB {
+    u8 pad0[0x2FC];
+    volatile u8 rx[8];
+    u8 pad304[4];
+    u8 tx[8];
+} CardLinkB;
+/* A LINE_F3 with its corners as halfwords. */
+typedef struct LineF3 {
+    u32 tag;
+    u8 r0;
+    u8 g0;
+    u8 b0;
+    u8 code;
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+    s16 x2;
+    s16 y2;
+    u32 pad;
+} LineF3;
+/* @externs: GTE render paths (fork) */
+void func_800507B8();
+extern Vec2s D_800896E0;
+extern Vec2s D_800896E4;
+extern Vec2s D_800896F4;
+extern Vec2s D_80089710;
+extern Vec2s D_80089720;
+extern Vec2s D_80089730;
+extern Vec2s D_80089740;
+extern SprTex D_800896D4;
+extern SprTex D_800896E8;
+extern SprTex D_800896F8;
+extern SprTex D_80089704;
+extern SprTex D_80089714;
+extern SprTex D_80089724;
+extern SprTex D_80089734;
+extern s32 D_800896D0;
+extern s32 D_80089758;
+extern s32 D_8008975C;
+void func_80051B84();
+void func_80050D78();
+void func_800526C4();
+void func_800529D0();
+void func_80052D18();
+void func_80052238();
+void func_8005DFF8();
+void func_8001462C();
+void func_8005D15C();
+extern s32 D_80194734;
+extern s32 D_80039D34;
+void func_80029B70();
+void func_80029B80();
+extern CardLink D_80049F90[];
+s32 func_80012E5C();
+extern SprTex D_8008ACEC;
+extern s32 D_80089748;
+extern s32 D_801A3DA0[];
+extern s32 D_801A3D9C[];
+void func_8004DF14(void);
+void func_80089420();
+extern u8 D_80194738;
+extern u8 *D_8008A190[][4];
+extern SndPrio D_8004208E[];
+extern volatile u8 D_8004A28C;
+extern volatile u8 D_8004A293;
+extern volatile u8 D_8004A298;
+extern volatile u16 D_8004A29A;
+extern volatile u16 D_8004A29C;
+extern volatile u8 D_8004A29F;
+extern SVECTOR D_8008A1DC;
+extern SprTex D_8008A1E4;
+extern SprTex D_8008A1F0;
+extern CVECTOR D_8008A1FC;
+extern u8 D_8008A200[];
+extern s8 D_80089764[];
+extern char D_8004AE08[]; /* "LOCK" */
+extern s16 D_80194764;
+extern s16 D_80194766;
+extern u8 D_80148730[];
+extern u32 D_80184730[];
+extern u32 D_8018C730[];
+extern u32 *D_8019D854;
+extern u8 D_8019D86E;
+extern u8 D_8019D870;
+extern u8 *D_8019D8C8;
+extern u8 *D_8019D8CC;
+extern u32 *D_8019D8D4;
+extern u8 D_8019D8EE;
+extern u8 D_8019D8F0;
+extern u8 *D_8019D948;
+extern u8 *D_8019D94C;
+extern u8 *D_8019D958;
+extern u32 D_801CC0F0[];
+extern u16 D_8008A208[];
+extern u16 D_8008A20A;
+extern u16 D_8008A210[];
+extern u16 D_8008A212;
+extern Actor *D_8008C85C;
+extern SVECTOR **D_8008C860;
+extern Area *D_8008C864;
+extern s32 D_8008C868;
+extern s32 D_8008C86C;
+extern s32 D_8008C870;
+extern s32 D_8008C874;
+extern s32 D_8008C878;
+extern s32 D_8008C87C;
+extern s32 D_8008C880;
+extern SVECTOR D_8008C884;
+extern Actor *D_8008C88C;
+extern PieceKind D_8008B908[];
+extern s32 D_8008C484;
+extern VolleyKind D_8008B938[];
+extern s16 D_8008BBB8[][2];
+extern BoltKind D_8008B848[];
+extern GunKind D_8008A220[];
+extern CannonRow D_8008A348[];
+extern BurstSpec D_8008A920;
+extern SVECTOR D_8008A944;
+extern SVECTOR D_8019B496;
+extern CVECTOR D_8008A94C;
+extern CVECTOR D_8008A950;
+extern ModelInfo *D_8019DB6C[];
+extern CVECTOR D_8008A914;
+extern s32 D_8008A918;
+extern s32 D_8008A91C;
+void func_8007F9D8();
+void func_80087310();
+void func_80086D68();
+extern MissileKind D_8008BBD8[];
+extern HomingKind D_8008BE8C[];
+void StoreImage(VramRect *rect, u32 *p); /* libgpu */
+void LoadImage(VramRect *rect, u32 *p); /* libgpu */
+u32 *func_80016190(s32 size); /* the executable's allocator */
+s32 CdControl(s32 arg0, u8 *arg1, s32 arg2); /* libcd */
+void VectorNormalSS(SVECTOR *v0, SVECTOR *v1); /* libgte */
+void func_80014338(SVECTOR *in, s32 n, SVECTOR *out); /* the executable's */
+void func_800829E4(); /* the velocity projectile's tick (func_80084D98) */
+void func_800826BC(); /* the kind-1 velocity projectile's tick (func_80084B44) */
+void func_8008792C(); /* the missile's tick (func_80087E08) */
+void SsUtSetReverbType(s32 arg0); /* libsnd */
+void SsUtSetReverbDepth(s32 arg0, s32 arg1);
+void SsUtSetReverbFeedback(s32 arg0);
+void SsUtSetReverbDelay(s32 arg0);
+void SsSetRVol(s32 arg0, s32 arg1);
+void func_800228E4(void);
+extern Reverb D_80041EC6[];
+s32 func_8006DE94(SVECTOR *base, BoxObj *q);
+void func_8001380C(SVECTOR *in, SVECTOR *out, s32 turns); /* in turned about y by turns quarter turns */
+void func_80082FC0(); /* the third projectile's tick (func_80084F94) */
+s32 func_80073008(void *target, SVECTOR *out); /* the target's aim point: whether it has one */
+void func_80084080(); /* the debris tick (func_80085948) */
+void func_80083B8C(); /* the second projectile's tick (func_80085244) */
+s32 func_800847A8(void *o, SVECTOR *dir, SVECTOR *a, s32 b, s32 c, SVECTOR *out);
+extern ShotKind D_8008C044[];
+extern u32 *D_8008C848;
+extern u32 D_8008C84C;
+extern s32 D_8008C850;
+extern s32 D_8008C854;
+extern s32 D_8008C858;
+extern Tmpl80056958 D_800AD1B0[32];
+extern u16 D_80031764[][18];
+extern void *D_800895CC;
+extern CVECTOR D_8008B838[];
+extern CVECTOR D_8008C488;
+extern SprTex D_8008AA58[];
+extern u32 D_80089628;
+extern u32 D_8008962C;
+extern u32 D_8008963C;
+extern u32 D_8008964C;
+extern u32 D_8008965C;
+extern u32 D_8008966C;
+extern u32 D_8008967C;
+extern u32 D_8008968C;
+extern u32 D_80089690;
+extern u32 D_800896B8;
+extern u32 D_800896C8;
+extern SVECTOR D_800896CC;
+extern SprTex D_8008961C;
+extern SprTex D_80089630;
+extern SprTex D_80089640;
+extern SprTex D_80089650;
+extern SprTex D_80089660;
+extern SprTex D_80089670;
+extern SprTex D_80089680;
+extern SprTex D_80089610;
+extern SprTex D_800896BC;
+extern SprTex D_800895E0[];
+extern s32 D_80089694[];
+extern s32 D_800896A4[];
+extern u8 D_80089698[];
+extern u8 D_8008969C[];
+extern u8 D_800896A0[];
+extern s32 D_800896A8[];
+extern s32 D_800896AC[];
+extern s32 D_800896B0[];
+extern s32 D_800896B4[];
+extern s16 D_8008C840;
+extern s32 D_8008A218;
+void func_80088038(); /* a stealable effect tick (func_80088B78) */
+extern SndReq D_80042A86[4];
+extern Elem8007334C D_80194770[0x20];
+extern Elem80056AD0 D_801A4DB4[0x100];
+extern s32 D_80048614;
+extern u16 D_801C40C8;
+extern s16 D_801C40CA;
+extern u8 D_801C40D8;
+extern u32 D_801C40E0;
+extern EffGrow D_8008C3B4[];
+extern SVECTOR D_80039C78;
+extern Target D_801DC0FC[];
+extern RelPair D_8008D190[0x400];
+extern void *D_801DC0F0;
+extern s32 D_80194730;
+void func_80013AFC(s16 arg0, MATRIX *arg1);
+extern CVECTOR D_8008C8D0[];
+extern CVECTOR D_8008C910[];
+extern CVECTOR D_8008C950[];
+void func_80058B88(u16 idx, s32 otOfs, u16 mask, s32 extra);
+extern MATRIX D_800AD190;
+extern SVECTOR D_80041B90;
+extern s16 D_80041B9A;
+s32 func_8006137C(s32 far, SVECTOR *pos, s32 w, s32 h);
+extern SprFrame *D_80089980[];
+extern SprOwner D_801C4120[];
+void func_80064088(SVECTOR *v, s32 n);
+void func_80059D54(s32 n);
+void func_8006676C(void);
+void func_80065198(ColorObj *o, u16 mask, s32 extra);
+void func_800587F4(ColorObj *o, u16 mask, s32 extra);
+extern u16 D_80031564[];
+extern s32 D_80194734;
+extern s16 D_80194740;
+extern u8 *gHeapTop;
+extern s32 D_80039C70[];
+extern u8 D_8008A1C8[];
+/* What D_8019B4F8 holds in a two-player mission: each player's record, then the two actors. */
+typedef struct MissionPair {
+    struct {
+        u8 unk0[0xA];
+        s16 id;
+        u8 unkC[0x20];
+    } rec[2];
+    Actor actor[2];
+} MissionPair;
+extern u8 D_801B80C8[];
+extern u8 D_80039D2A;
+extern u8 D_800411F8;
+extern u8 D_80041594;
+extern u8 D_80039D00;
+extern u8 D_800AD730[];
+extern void *D_801C40EC;
+extern u8 D_8019B481;
+extern volatile u8 D_8004A28D;
+extern volatile u8 D_8004A299;
+extern volatile s32 gLinkWord8C;
+extern volatile s32 gLinkWord98;
+extern volatile s32 gLinkWord9C;
+extern s32 D_8004A284;
+extern volatile u8 D_8004A29E;
+extern volatile s32 D_8004A290;
+extern volatile s32 D_8004A294;
+extern volatile s32 D_8004A2A0;
+extern u16 D_8008A21C;
+extern s16 D_80194754;
+extern s16 D_80194756;
+extern s16 D_80194758;
+extern s16 D_8019475C;
+extern s16 D_8019475E;
+extern s16 D_80194760;
+extern s32 D_8019476C;
+extern s32 D_8008976C[];
+extern s32 D_80089774[];
+extern DrawBuf *D_8019D95C[];
+void func_8005B7AC(long *opz, long sxy0, long sxy1, long sxy2);
+void func_8005B7D0(SVECTOR *v0, CVECTOR *rgb, long p);
+extern RenderGlobal gRenderGlobal;
+extern CVECTOR D_8008C890[];
+void func_800552F0(void);
+Obj800558A8 *func_800553CC(void);
+extern u8 D_8009D190[];
+void *func_8001606C(void *heap, s32 size, void *owner, s32 arg3);
+void func_8005334C(void *pose, AnimPart *parts);
+u16 *func_80053450(u16 *stream, AnimPart *parts, s32 from, s32 to, s32 mask);
+void func_8005405C(s16 *anim, s32 time, s32 *frame, s32 *arg3);
+void func_800144FC(MATRIX *m, SVECTOR *ang);
+void func_80013F5C(SVECTOR *pos, SVECTOR *ang, MATRIX *m, void *work, MATRIX *view);
+s32 func_8006D820(s32 area, SVECTOR *pos);
+void func_80061F4C(void);
+void func_80056B58(void);
+void func_80061A44(void);
+void func_8005C82C(void);
+void func_80060B3C(void);
+void func_800567D0(void);
+extern MATRIX D_800315B4;
+struct ModelInst *func_8005414C(struct ModelInst **slot, s32 idx, s32 anim, s32 time, s32 blendStep, s32 ovl,
+                                s32 ovlTime, SVECTOR *aim);
+SndSlot *func_8004D260(s32 id, s32 l, s32 r);
+void func_8001604C(u8 *buf, s32 size);
+void func_8008196C(void);
+s32 func_800125D0(char *buf, s32 n); /* the decimal digits of n: how many */
+s32 func_80051E1C(s32 x, s32 y, s32 depth, s32 font, s32 col, char *str);
+void func_80052960(s32 x, s32 y, s32 col);
+void func_8005267C(s32 x, s32 y, s32 col);
+void func_8005C2F4(Area *a, s32 flag, DrawPart **pA, DrawPart **pB, SVECTOR *cam);
+void func_80089310(s16 arg0, s16 arg1, s8 arg2);
+void func_8007AB4C(Actor *a, WeaponSpec *w, WeaponRow *t);
+Marker *func_8007B8CC(Actor *a, WeaponSpec *w, WeaponRow *t, s32 n, s32 arg4, s32 arg5);
+extern WeaponRow D_8008A300[];
+extern char D_800895D1[]; /* the second byte of the player's file name, "P0\PA00.T" */
+extern s32 D_8004A394;
+extern u8 *D_8019B488[];
+void func_80016678(s32 arg0, char *name);
+s32 func_80053008(u8 *data, s32 arg1, s32 arg2, s32 model);
+s32 func_800531F8(u8 *data, s32 arg1, s32 part, s32 model, s32 arg4);
+extern u8 D_8008A374[][0x14];
+extern ActorDef D_8019B4A0[];
+s32 func_8005034C(s32 x0, s32 z0, s32 x1, s32 z1, s32 r2, s32 *ox0, s32 *oz0, s32 *ox1, s32 *oz1);
+extern Elem80073B74 D_8019B4F8[2];
+extern ListPos *D_8019B270[]; /* the walk's listed positions (func_8006CD98) */
+extern s16 D_8019B470;
+extern SVECTOR D_800895DC; /* passed three times by func_800506A4 */
+
+/* The main loop's (func_8004BF94): the mission block, the player's save, the win counters, the link's report. */
+extern MissionState gMission;
+extern Obj800781F0 D_8008C490;
+extern u8 D_801B40C8[];
+extern u8 D_80039CAC;
+extern u16 D_80039D08;
+extern u16 D_80039D0A[2];
+extern u16 D_80039D0E;
+extern void *volatile gCdSyncCb; /* D_800895CC, read twice */
 #endif /* FDAT203_H */

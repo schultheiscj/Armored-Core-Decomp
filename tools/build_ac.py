@@ -36,6 +36,8 @@ import hashlib
 import os
 import platform
 import re
+import shutil
+import struct
 import subprocess
 import sys
 
@@ -97,6 +99,12 @@ MASPSX_AS_FLAGS = ["-EL", "-march=r3000", "-mtune=r3000", "-no-pad-sections", "-
 # Per-unit or per-file extra cc1 flags ("unit" or "unit/file.c").
 UNIT_CC1 = {}
 UNIT_ASPSX = {}
+# Per-unit small-data limit for maspsx/as: main's gp-relative globals are tentative definitions
+# (`.comm`) in its C file, which maspsx addresses through $gp when they fit.
+UNIT_SDATA = {"main": "-G8"}
+# Per-unit functions whose divisions carry the assembler's zero/overflow checks (maspsx's --expand-div,
+# but only inside these functions): main's link driver call has them, the game code around it does not.
+UNIT_EXPAND_DIV = {"main": ["func_800309A8"]}
 
 
 def binutils_dir():
@@ -166,6 +174,13 @@ def obj_for(src):
     obj = os.path.join(ROOT, BUILD, rel + ".o")
     os.makedirs(os.path.dirname(obj), exist_ok=True)
     return obj
+
+
+def clean_unit(unit):
+    """Drop the unit's objects from earlier builds: a step that fails to replace one (or a source
+    that is gone) must not leave the linker an old object to verify."""
+    for sub in ("src", os.path.join("asm", "USA")):
+        shutil.rmtree(os.path.join(ROOT, BUILD, sub, unit), ignore_errors=True)
 
 
 def assemble_asm(unit, as_bin):
@@ -258,12 +273,63 @@ def compile_c(unit, cpp, cc1, as_bin):
             rdata_word_align(s_file)
             mflags = [f for f in MASPSX_FLAGS if not f.startswith("--aspsx-version")]
             mflags.append("--aspsx-version=" + UNIT_ASPSX.get(key, UNIT_ASPSX.get(unit, "2.56")))
+            if unit in UNIT_SDATA:
+                mflags.append("--use-comm-section")  # leave them common: the data file defines them
+                mflags.append("--gp-allow-offset")  # and reach their members through $gp, as .sdata ones
+            if unit in UNIT_EXPAND_DIV:
+                mflags.append("--expand-div-funcs=" + ",".join(UNIT_EXPAND_DIV[unit]))
             cmd = [sys.executable, maspsx_py()] + mflags + [
-                "--gnu-as-path=%s" % os.path.abspath(as_bin)] + MASPSX_AS_FLAGS + ["-o", obj, s_file]
+                "--gnu-as-path=%s" % os.path.abspath(as_bin)] + [
+                UNIT_SDATA.get(unit, f) if f == "-G0" else f for f in MASPSX_AS_FLAGS] + ["-o", obj, s_file]
             if run(cmd, stdin_devnull=True) != 0:
                 print("BUILD FAILED: maspsx/as %s" % rel)
                 return False
     return True
+
+
+def elf_symbols(path):
+    """(name, value, shndx, global?) of every symbol in a 32-bit little-endian ELF, and its section headers
+    as (name, addr, size)."""
+    d = open(path, "rb").read()
+    shoff, = struct.unpack_from("<I", d, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    sh = [struct.unpack_from("<10I", d, shoff + i * shentsize) for i in range(shnum)]
+    text = lambda tab, o: d[tab[4] + o:d.index(b"\0", tab[4] + o)].decode()
+    syms = []
+    for s in sh:
+        if s[1] == 2:  # SHT_SYMTAB
+            for o in range(s[4], s[4] + s[5], 16):
+                name, value, _size, info, _other, shndx = struct.unpack_from("<IIIBBH", d, o)
+                syms.append((text(sh[s[6]], name), value, shndx, info >> 4 != 0))
+    return syms, [(text(sh[shstrndx], s[0]), s[3], s[5]) for s in sh]
+
+
+def relocatable_undefined_syms(unit, auto, c_syms, ld_script):
+    """undefined_syms_auto without the entries the unit defines itself; returns the file to link with.
+
+    splat writes `D_x = 0xADDR;` there for every address the code refers to that is no symbol's start, and it
+    does so even when the data asm goes on to define D_x with a dlabel (or 1664.c with a tentative definition).
+    ld lets the script's assignment win without a word, so the symbol is absolute: the build matches, but pad
+    the unit and every reference to it stays at the retail address (tools/shift_test.py). An entry is dropped
+    here when one of the unit's objects defines the name (the label has the same value) or when c_syms does:
+    the few in-image addresses with no label of their own (the middle of a string block or of a function) are
+    listed there as `D_x = <label before it> + offset;`. Entries outside the image (the exe's data for an
+    overlay, .bss, hardware) stay absolute: upstream's design. No value changes, so the image is byte-identical;
+    only what the values are relative to does."""
+    script = open(os.path.join(ROOT, ld_script)).read()
+    defined = set()
+    for obj in sorted(set(re.findall(r"^\s*(\S+\.o)\(", script, re.M))):
+        defined.update(n for n, _v, shndx, glob in elf_symbols(os.path.join(ROOT, obj))[0]
+                       if glob and shndx not in (0, 0xFFF2))  # neither undefined nor common
+    if os.path.exists(os.path.join(ROOT, c_syms)):
+        defined.update(re.findall(r"^\s*(\w+)\s*=", open(os.path.join(ROOT, c_syms)).read(), re.M))
+    out = "%s/undefined_syms_auto.%s.txt" % (BUILD, unit)
+    with open(os.path.join(ROOT, out), "w", newline="\n") as fh:
+        for line in open(os.path.join(ROOT, auto)).read().split("\n"):
+            m = re.match(r"\s*(\w+)\s*=", line)
+            if not (m and m.group(1) in defined):
+                fh.write(line + "\n")
+    return out
 
 
 def link(unit, ld_bin, objcopy_bin, verify=True):
@@ -273,15 +339,18 @@ def link(unit, ld_bin, objcopy_bin, verify=True):
         print("BUILD FAILED: %s missing (run splat on configs/USA/%s first)" % (ld_script, unit))
         return False
     cmd = [ld_bin, "-EL"]
-    for kind in ("syms", "funcs"):
-        p = "linkers/USA/undefined_%s_auto.%s.txt" % (kind, unit)
-        if os.path.exists(os.path.join(ROOT, p)):
-            cmd += ["-T", p]
-    # symbols only matched C references (the asm reaches them as base+offset of another
-    # symbol, so splat never lists them): configs/USA/c_syms.<unit>.txt, `name = 0xADDR;`
-    p = "configs/USA/c_syms.%s.txt" % unit
+    p = "linkers/USA/undefined_funcs_auto.%s.txt" % unit
     if os.path.exists(os.path.join(ROOT, p)):
         cmd += ["-T", p]
+    # symbols only matched C references (the asm reaches them as base+offset of another
+    # symbol, so splat never lists them): configs/USA/c_syms.<unit>.txt, `name = 0xADDR;` outside the
+    # unit's image and `name = LABEL + 0xOFF;` inside it, so that they move with the unit
+    c_syms = "configs/USA/c_syms.%s.txt" % unit
+    p = "linkers/USA/undefined_syms_auto.%s.txt" % unit
+    if os.path.exists(os.path.join(ROOT, p)):
+        cmd += ["-T", relocatable_undefined_syms(unit, p, c_syms, ld_script)]
+    if os.path.exists(os.path.join(ROOT, c_syms)):
+        cmd += ["-T", c_syms]
     elf ="%s/%s.elf" % (BUILD, unit)
     cmd += ["-T", ld_script, "-Map", "%s/%s.map" % (BUILD, unit), "-o", elf, "--no-check-sections"]
     if run(cmd) != 0:
@@ -323,7 +392,7 @@ def main():
     as_bin, ld_bin, objcopy_bin = tool("as"), tool("ld"), tool("objcopy")
     cpp, cc1 = cpp_bin(), os.path.abspath(args.cc1) if args.cc1 else cc1_bin()
 
-    units = args.units or [u for u in UNITS if os.path.exists(os.path.join(ROOT, "linkers", "USA", u + ".ld"))]
+    units = args.units or list(UNITS)
     ok = True
     for unit in units:
         if unit not in UNITS:
@@ -332,6 +401,11 @@ def main():
         if not os.path.exists(os.path.join(ROOT, UNITS[unit][0])):
             print("BUILD FAILED: %s missing (see README: extract the disc, run tools/acdisc.py)" % UNITS[unit][0])
             return 1
+        if not os.path.exists(os.path.join(ROOT, "linkers", "USA", unit + ".ld")):
+            print("BUILD FAILED: linkers/USA/%s.ld missing (run splat on configs/USA/%s first)" % (unit, unit))
+            ok = False
+            continue
+        clean_unit(unit)
         if not (assemble_asm(unit, as_bin) and compile_c(unit, cpp, cc1, as_bin)
                 and link(unit, ld_bin, objcopy_bin, not args.skip_verify)):
             ok = False

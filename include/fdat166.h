@@ -18,4 +18,8 @@ typedef struct Obj801B82DC {
 Sub801C5550 *func_80072834(s32 arg0);
 void func_801C86CC();
 
+/* @externs: GTE render paths (fork) */
+extern MsnGame D_80040FA0[];
+extern u16 D_801AB68A;
+
 #endif /* FDAT166_H */

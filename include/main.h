@@ -125,7 +125,7 @@ s32 func_8001586C(u8 arg0);
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void func_800161F8(void);
-void func_80015B78(s32 arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4);
+Elem80015580 *func_80015B78(s32 arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4); /* fork: retail returns the entry */
 s32 func_80015C9C(u16 arg0, u16 arg1, u8 *arg2);
 void func_80015E48(Obj80015E48 *arg0);
 u32 *malloc2(s32 arg0);
@@ -135,7 +135,7 @@ extern volatile s32 D_80049F94;
 s32 GetRCnt(s32 arg0);
 u32 *func_80016190(s32 arg0);
 void func_80016328(Obj8001654C *arg0, u32 *arg1, s32 arg2);
-void func_800309A8(s32 arg0, s32 arg1, s32 arg2);
+s32 func_800309A8(u32 arg0, u32 arg1, u32 arg2); /* fork: returns the queried value; unsigned arguments */
 s32 func_80016A3C(Obj80016A3C *arg0);
 extern Obj80016A3C D_8004A268[];
 void AddDrv(s32 *arg0);
@@ -174,5 +174,279 @@ extern u8 D_80039C60[];
 extern s32 D_80049FA0;
 s32 abs(s32 arg0);
 Obj80015E48 *func_80015E68(Obj80015E48 *arg0, s32 arg1);
+
+/* fork */
+/* libgpu's TIM_IMAGE (ReadTIM's out-record): mode, then the CLUT's and the pixels' rects and data. */
+typedef struct MainTim {
+    u32 mode;
+    void *crect;
+    u32 *caddr;
+    void *prect;
+    u32 *paddr;
+} MainTim;
+void OpenTIM(u32 *addr); /* fork */
+MainTim *ReadTIM(MainTim *tim); /* fork */
+void LoadImage(void *rect, u32 *p); /* fork */
+s32 *func_80015538(s32 *p, s32 v, s32 n); /* fork */
+extern s32 D_80039CC0; /* fork: the start of the zeroed area, up to 0x801F8000 */
+/* fork: libgpu's POLY_FT4 */
+typedef struct MainPolyFT4 {
+    u8 addr[3];
+    u8 len;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad2;
+} MainPolyFT4;
+/* fork: the loading screen's pulse (D_80049FA0 as a block): its phase and the textured quad it draws. */
+typedef struct MainLoadPulse {
+    s32 phase;
+    MainPolyFT4 quad;
+} MainLoadPulse;
+extern MainLoadPulse D_80049FA0_s; /* fork: D_80049FA0, via c_syms.main.txt */
+void DrawPrim(void *p); /* fork */
+Obj80013A88 *MulMatrix0(Obj80013A88 *m0, Obj80013A88 *m1, Obj80013A88 *m2); /* fork */
+
+/* fork */
+/* The CD request queue's cursors as one block: where the next request is written, and the one being read (func_80015A48). */
+typedef struct CdQueue {
+    Elem80015580 *w;
+    Elem80015580 *r;
+} CdQueue;
+extern CdQueue D_8004A260_q;
+/* Four bytes copied as one block (lwl/lwr pairs: func_80015B78). */
+typedef struct Blk4 {
+    u8 b[4];
+} Blk4;
+/* The CD request queue's 16 entries (D_8004A260 and D_8004A264 point into it). */
+extern Elem80015580 D_80049FE0[16];
+/* A CD request queue entry (Elem80015580) as func_80015B78 fills it, word-aligned: the command, the state, the position
+ * twice, the destination, the length in sectors and the callback. */
+typedef struct CdReq {
+    u8 cmd;
+    u8 state;
+    u8 pos[4];
+    u8 pos2[4];
+    u8 _padA[2];
+    s32 dst;
+    u32 len;
+    s32 cb;
+    u8 _pad18[0x10];
+} CdReq;
+
+/* fork */
+typedef struct CdlLOCm {
+    u8 minute;
+    u8 second;
+    u8 sector;
+    u8 track;
+} CdlLOCm;
+
+/* fork */
+typedef struct CdlFILEm {
+    CdlLOCm pos;
+    u32 size;
+    char name[16];
+} CdlFILEm;
+
+/* fork */
+CdlFILEm *CdSearchFile(CdlFILEm *fp, char *name);
+
+/* fork */
+s32 OpenEvent(u32 desc, s32 spec, s32 mode, void (*func)());
+s32 EnableEvent(s32 event);
+s32 SetRCnt(u32 spec, u16 target, s32 mode);
+s32 StartRCnt(u32 spec);
+void func_80030368(void);
+s32 open(char *name, s32 mode);
+s32 func_80015710(void);
+void func_8001585C(void);
+void func_80015854(void);
+void func_80015864(void);
+void func_80016220(void);
+extern s32 D_80049F90;
+extern s32 D_80049FCC;
+extern s32 D_80049FD0;
+extern s32 D_80049FD4;
+extern s32 D_80049FDC;
+extern s32 D_8004A278;
+extern s32 D_8004A27C;
+extern s32 D_8004A284;
+extern s32 D_8004A288;
+extern u8 *D_8004A394;
+extern char D_80039C98[];
+extern u8 D_80043508[];
+
+/* fork */
+typedef struct XaTrack {
+    CdlLOCm loc;
+    u8 _pad4[0x20];
+} XaTrack;
+
+/* fork */
+typedef struct Elem80042A86 {
+    s16 id;
+    u8 _pad2[6];
+} Elem80042A86;
+
+/* fork */
+void func_800162E8(CdlLOCm *loc, char *name);
+void SsInit(void);
+void SsSetMVol(s32 arg0, s32 arg1);
+void SsSetTableSize(u8 *table, s32 s_max, s32 t_max);
+void SsSetTickMode(s32 mode);
+void SsStart2(void);
+void SsUtSetReverbType(s32 arg0);
+void func_800228E4(void);
+void SsUtSetReverbDepth(s32 arg0, s32 arg1);
+void SsSetSerialAttr(s8 s, s8 attr, s8 mode);
+void SsSetSerialVol(s8 s, s16 l, s16 r);
+extern XaTrack D_80031784[];
+extern u8 D_80041720[];
+extern u8 D_80041BB8;
+extern u8 D_80041BB9;
+extern u8 D_80041BBA;
+extern u8 D_80041BBB;
+extern u8 D_80041BBC;
+extern u8 D_80041BBD;
+extern u16 D_80041BBE;
+extern u8 D_80041BC0;
+extern Elem80042A86 D_80042A86[];
+
+/* fork: a player's record (0x39C bytes; the two at D_80040FA0, the current one at D_80039D18) */
+typedef struct Obj80039D18 {
+    u8 _pad0[0x254];
+    u32 unk254;
+    u8 _pad258[0x144];
+} Obj80039D18;
+
+/* fork */
+extern Obj80039D18 D_80040FA0[];
+void func_80016E14(void);
+
+/* fork */
+char *strcat(char *dst, char *src);
+void *memcpy(void *dst, const void *src, u32 n);
+extern char D_80039C94[];
+
+/* fork: D_8004A2A4's records as func_80016678 fills them (the file's position and size after the table pointer) */
+typedef struct Elem80015D80b {
+    u16 *tbl;
+    CdlLOCm loc;
+    s32 size;
+} Elem80015D80b;
+
+/* fork */
+s32 printf(char *fmt, ...);
+u16 *func_80015508(u16 *arg0, u16 *arg1, s32 arg2);
+void func_800165A8(u32 *arg0, Obj8001654C *arg1, s32 arg2);
+extern u8 D_80048508[];
+extern u8 *D_8004A394_a[]; /* D_8004A394 read as [0]: an in-struct load, which the store through e orders */
+
+/* fork: the game loop's (func_800122A8) */
+void ResetGraph(s32 mode);
+void InitGeom(void);
+void func_800167D0(void);
+void func_80016ACC(void);
+void func_80016678(u16 id, char *name);
+void func_8009B414(void); /* the AC build menu (FDAT_201) */
+extern u8 D_80039C68[];
+extern s16 D_80041590;
+extern s16 D_800411F4;
+extern u8 D_800416CC;
+extern u8 D_80041330;
+extern u8 D_800411F8;
+extern s32 D_80048610;
+extern s32 (*D_8004ADA4)(void);
+
+/* fork */
+/* The serial port's registers (the link cable), reached through D_80039BD4 (0x1F801050): data, status at 0x4, mode,
+   control at 0xA, baud divisor at 0xE. The pointer variable itself is not volatile. */
+typedef struct SioPort {
+    u8 data;    /* 0x0 */
+    u8 pad1[3];
+    u16 stat;   /* 0x4 */
+    u16 pad6;
+    u16 mode;   /* 0x8 */
+    u16 ctrl;   /* 0xA */
+    u16 padC;
+    u16 baud;   /* 0xE */
+} SioPort;
+extern volatile SioPort *D_80039BD4;
+/* The same port's data register, read a word at a time. */
+extern volatile u32 *D_80039BD8;
+/* The link driver's two transfers (send at 0x8004080C, receive at 0x8004081C): busy flag, buffer, length, and for the
+   send the DSR level (0x80040818). */
+extern volatile s32 D_8004080C[];
+extern volatile s32 D_80040810;
+extern volatile s32 D_80040814;
+extern volatile s32 D_80040818;
+extern volatile s32 D_8004081C[];
+extern volatile s32 D_8004081C_v; /* the receive's busy flag as a plain variable */
+extern volatile s32 D_80040820;
+extern volatile s32 D_80040824;
+/* The send transfer as one block (D_8004080C_s, the same address): busy, buffer, bytes left, the DSR level last seen. */
+typedef struct LinkXfer {
+    s32 busy;   /* 0x0 */
+    u8 *buf;    /* 0x4 */
+    s32 len;    /* 0x8 */
+    s32 dsr;    /* 0xC */
+} LinkXfer;
+extern volatile LinkXfer D_8004080C_s;
+extern volatile LinkXfer D_8004081C_s; /* the receive block (its dsr is unused) */
+/* Characters per DSR handshake, by the port's character-length bits. */
+extern s16 D_80039C04[];
+typedef struct Pad80039BEC {
+    s32 now;    /* 0x0 */
+    s32 mask;   /* 0x4 */
+} Pad80039BEC;
+extern Pad80039BEC *D_80039BEC;
+
+/* The interrupt controller (0x1F801070: status, mask) and the link driver's handler node for SysEnqIntRP. */
+extern s32 D_80039BDC[4];
+/* The link driver's port settings: mode (0x8), control (0xA) and baud divisor (0xE), and the receive status. */
+extern volatile u16 D_80040800;
+extern volatile u16 D_80040800_a[]; /* the same halfword as an array */
+extern volatile u16 D_80040802;
+extern volatile u16 D_80040802_a[]; /* the same halfword as an array (base-register reads) */
+extern volatile u16 D_80040806;
+/* The link's poll callback (1 receiving or 2 sending, count): returns 0 to abort a blocking transfer. */
+extern s32 (*D_80040808)(s32, s32);
+s32 SysEnqIntRP(s32 arg0, void *arg1);
+s32 SysDeqIntRP(s32 arg0, void *arg1);
+s32 DeliverEvent(u32 ev, s32 spec);
+
+/* A file request as the kernel hands it to a device driver (Psy-Q's iob): flags, buffer, length, error code. */
+typedef struct Iob800314A0 {
+    s32 flags;    /* 0x00: 0x8000 for a non-blocking request */
+    s32 unit;     /* 0x04 */
+    s32 buf;      /* 0x08 */
+    s32 size;     /* 0x0C */
+    s32 head;     /* 0x10 */
+    s32 fd;       /* 0x14 */
+    s32 err;      /* 0x18 */
+} Iob800314A0;
+s32 func_800303E8(s32 arg0, s32 arg1);
+s32 func_80030448(s32 arg0, s32 arg1);
+s32 func_800306C8(s32 arg0, s32 arg1);
+s32 func_8003072C(s32 arg0, s32 arg1);
+
+/* fork: the link call's (func_800309A8) */
+extern volatile u16 D_80040806_a[]; /* D_80040806 as an array, via c_syms.main.txt */
+/* The port settings as one block shaped like the port (mode D_80040800, control D_80040802, baud D_80040806). */
+extern volatile SioPort D_800407F8_s;
+/* The control bits for each character length setting (1..8; -1 for none). */
+extern s16 D_80039BF0[];
+extern s32 D_80040808_a[]; /* the link callback as a plain word array, via c_syms.main.txt */
+#define JTBL_PAD() __asm__(".section .rodata\n\t.word 0\n.section .text")
 
 #endif /* MAIN_H */

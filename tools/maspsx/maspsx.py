@@ -16,6 +16,12 @@ def main() -> None:
     parser.add_argument("--gnu-as-path", default="mipsel-linux-gnu-as")
     parser.add_argument("--dont-force-G0", action="store_true")
     parser.add_argument("--expand-div", action="store_true")
+    parser.add_argument(
+        "--expand-div-funcs",
+        type=str,
+        default="",
+        help="comma-separated functions whose div/rem get --expand-div's checks",
+    )
     parser.add_argument("--macro-inc", action="store_true")
     parser.add_argument("--dont-expand-li", action="store_true")
     parser.add_argument("--force-stdin", action="store_true")
@@ -24,6 +30,8 @@ def main() -> None:
     parser.add_argument("--div-branch-nopad", action="store_true")
     # .comm symbols placed in .sbss get a .globl label (other objects reach them by name)
     parser.add_argument("--global-sbss", action="store_true")
+    # .comm symbols standing in for .sdata ones take gp_rel(sym+offset) as .sdata symbols do
+    parser.add_argument("--gp-allow-offset", action="store_true")
     # .bss entries get the same size-based alignment as .sbss ones (8-byte objects .align 3)
     parser.add_argument("--bss-align", action="store_true")
     # decomp.me debugging
@@ -120,6 +128,9 @@ def main() -> None:
         if aspsx_version >= (2, 80):
             gp_allow_la = True
 
+    if args.gp_allow_offset:
+        gp_allow_offset = True
+
     if args.dont_expand_li and expand_li:
         expand_li = False
 
@@ -141,6 +152,7 @@ def main() -> None:
         div_branch_nopad=args.div_branch_nopad,
         global_sbss=args.global_sbss,
         bss_align=args.bss_align,
+        expand_div_funcs=[f for f in args.expand_div_funcs.split(",") if f],
     )
     try:
         out_lines = maspsx_processor.process_lines()
@@ -179,6 +191,8 @@ def main() -> None:
                 sys.stdout.write(stdout.decode("utf"))
             if len(stderr):
                 sys.stderr.write(stderr.decode("utf"))
+            if process.returncode != 0:
+                sys.exit(process.returncode)
     else:
         sys.stdout.write(out_text)
 

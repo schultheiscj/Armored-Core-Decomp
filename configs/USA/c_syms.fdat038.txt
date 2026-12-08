@@ -1,0 +1,2 @@
+gMsnActors = 0x801A26B8;
+gMsnTurretShot = D_801C64B4 + 0x24;

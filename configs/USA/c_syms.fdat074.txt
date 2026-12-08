@@ -1,1 +1,3 @@
 D_801D0B68 = 0x801D0B68;
+gMsnActors = 0x801A26B8;
+gMsnNodes = 0x80198B08;

@@ -24,4 +24,19 @@ Sub801C5550 *func_800729F8(s32 arg0);
 void func_801B847C(Obj801C6720 *arg0);
 void func_801B8618();
 
+/* @externs: GTE render paths (fork) */
+extern MsnGame *D_80039D30;
+extern MsnGame *D_80039D34;
+extern u16 D_8019B492;
+extern MsnFx D_801B874C;
+extern MsnFx D_801B8750;
+void func_8004D04C(s32 arg0, MsnVec *arg1, s32 arg2, s32 arg3);
+void func_8006C83C(MsnObj *arg0);
+s32 func_8006C8FC();
+void func_8008569C(s32 arg0, MsnVec *arg1, s32 arg2, s32 arg3, MsnFx *arg4);
+void func_800860A4(MsnObj *arg0, MsnVec *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+void func_80086444(s32 arg0, MsnVec *arg1, MsnFxArg *arg2, s32 arg3, s32 arg4);
+s32 func_80088D2C(u8 arg0, u8 arg1, u16 arg2, u8 arg3, s32 arg4);
+s32 func_801B81E8(MsnObj *arg0, s32 arg1, s32 arg2, ...);
+
 #endif /* FDAT184_H */

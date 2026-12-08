@@ -32,11 +32,32 @@ typedef struct Obj801C7360 {
 
 /* @externs */
 Sub801C5550 *func_800714A4(s32 arg0);
-void func_801B81E8();
+s32 func_801B81E8(MsnObj *arg0, s32 arg1, s32 arg2, ...); /* fork: typed when matched; the timed trigger's handler */
 void func_801B847C();
 Sub801C5550 *func_800729F8(s32 arg0);
 void func_801B859C(Obj801C7360 *arg0);
 void func_801B860C();
 void func_801B8874();
 
+/* @externs: GTE render paths (fork) */
+extern MsnGame *D_80039D30;
+extern MsnGame *D_80039D34;
+extern u16 D_8019B492;
+void func_8004D82C(MsnVec *arg0, MsnVec *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+extern MsnFx D_801B89A8;
+extern MsnFx D_801B89AC;
+void func_8004D04C(s32 arg0, MsnVec *arg1, s32 arg2, s32 arg3);
+void func_8006C83C(MsnObj *arg0);
+s32 func_8006C8FC();
+void func_8008569C(s32 arg0, MsnVec *arg1, s32 arg2, s32 arg3, MsnFx *arg4);
+void func_800860A4(MsnObj *arg0, MsnVec *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+void func_80086444(s32 arg0, MsnVec *arg1, MsnFxArg *arg2, s32 arg3, s32 arg4);
+s32 func_80088D2C(u8 arg0, u8 arg1, u16 arg2, u8 arg3, s32 arg4);
+
 #endif /* FDAT182_H */
+/* FDAT_182's mission script block: two loader records, then the actors. */
+typedef struct Scr8019B4F8 {
+    MsnRec unk0[2];
+    MsnActor unk58[2];
+} Scr8019B4F8;
+extern Scr8019B4F8 D_8019B4F8;

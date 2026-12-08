@@ -1,0 +1,1 @@
+gMsnActors = 0x801A26B8;

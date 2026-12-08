@@ -1,0 +1,5 @@
+gRenderGlobal = 0x801ADCD0;
+gCdState = 0x80041BBE;
+gHeapTop = 0x801AB680;
+gMission = 0x801AB678;
+gCdSyncCb = D_800893D0;

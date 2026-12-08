@@ -332,11 +332,11 @@ void func_8004CE44(s32 arg0, Sub801C50B0 *arg1, s32 arg2, s32 arg3);
 void func_8004ECA8(Sub801C4E64 *arg0);
 void func_80075FC0();
 void func_80077B78(Obj801C4E64 *arg0, s32 arg1, u16 arg2, u8 arg3, u8 *arg4, ...);
-void func_801C4D14(Obj801C4E64 *arg0);
+s32 func_801C4D14(MsnActor *arg0); /* fork: when matched: returns a value (was void), pointer type changed */
 s32 rand(void);
 void func_801C5038(Obj801C4EB8 *arg0);
 Sub801C6B04 *func_80072120(s32 arg0);
-void func_801C7004();
+s32 func_801C7004(MsnObj *arg0, s32 arg1, s32 arg2, ...); /* fork: typed when matched; the timed trigger's handler */
 void func_8006D39C(Obj801C6D0C *arg0);
 s32 func_8006D45C();
 s32 func_8008A0B0(u8 arg0, u8 arg1, u16 arg2, u8 arg3, s32 arg4);
@@ -362,20 +362,20 @@ s32 func_8004F080(Sub801C4D98 *arg0, Sub801C4C94 *arg1);
 s32 func_800754D0(Obj801C4E64 *arg0, s32 *arg1);
 void func_80078E1C(Obj801C4E64 *arg0);
 extern s32 D_801C788C;
-void func_801C59C4(Obj801C4C94 *arg0, u8 arg1);
-void func_801C5D94();
+void func_801C59C4(MsnActor *arg0, s32 arg1); /* fork: when matched: parameter types corrected */
+s32 func_801C5D94(MsnActor *arg0, s32 arg1, ...); /* fork: typed when matched */
 void func_801C5BBC();
 void func_801C5ECC();
 void func_8004E98C(Sub801C4D98 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C620C();
+s32 func_801C620C(MsnActor *arg0, s32 arg1, ...); /* fork: typed when matched; an actor's message handler */
 void func_801C60A8();
 void func_801C625C();
 extern u8 D_801C7970[];
 extern u8 D_801C7994[];
 s32 func_800781E8(Obj801C4E64 *arg0);
 s32 func_801C656C(Obj801C4E64 *arg0);
-void func_801C6468(Obj801C4C94 *arg0, u8 arg1);
-void func_801C6780();
+void func_801C6468(MsnActor *arg0, s32 arg1); /* fork: when matched: parameter types corrected */
+s32 func_801C6780(MsnActor *arg0, s32 arg1, ...); /* fork: typed when matched */
 void func_801C665C(Obj801C4E64 *arg0);
 void func_801C68B8();
 s32 func_80014D78(s32 arg0);
@@ -390,8 +390,8 @@ extern Obj801C7788 *D_8019F51C;
 void func_801C57D4();
 extern u8 D_800764C4[];
 void func_80078598(Obj801C4C94 *arg0);
-void func_801C525C(Obj801C4C94 *arg0, s32 arg1, s32 arg2);
-s32 func_801C5158(Obj801C4C94 *arg0);
+void func_801C525C(MsnActor *arg0, s32 arg1, s32 arg2); /* fork: when matched: pointer type changed */
+s32 func_801C5158(MsnActor *arg0); /* fork: when matched: pointer type changed */
 void func_80076578(Obj801C4C94 *arg0, s32 arg1, s32 arg2, void (*arg3)());
 void func_800765E8(Obj801C4C94 *arg0, s32 arg1, s32 arg2, void (*arg3)());
 void func_8007790C(Obj801C4C94 *arg0, u8 arg1, s32 arg2, s32 arg3, Sub801C4C94 *arg4, s32 arg5, u8 *arg6);
@@ -403,4 +403,60 @@ extern Elem801C5F64 D_80198B08[];
 extern s16 D_801A26CE;
 extern Elem801C7298 D_801D0B94[];
 
+/* @externs: GTE render paths (fork) */
+extern u8 D_801C79B4[];
+extern u8 D_801C79C0[];
+extern u8 D_801C7914[];
+extern u8 D_801C7920[];
+s32 func_80073924(u16 arg0);
+extern u8 D_801C78B0[];
+extern u8 D_801C78D4[];
+extern u8 D_801C78F4[];
+s32 func_801C5AC8(MsnActor *arg0);
+s32 func_800745D0();
+extern u8 D_8007618C[];
+void func_80076E20(MsnActor *arg0, s32 arg1, s32 arg2, void *arg3);
+u16 func_80073904(void);
+s32 func_801C5584(MsnActor *arg0, s32 arg1, ...);
+void func_801C6330();
+s32 func_80071DC4(MsnBox *arg0, s32 arg1);
+void func_8007732C(MsnActor *arg0, s32 arg1, s32 arg2, s32 arg3, MsnVec *arg4, void (*arg5)());
+void func_801C588C();
+void func_80075418(MsnActor *arg0, MsnShot *arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 func_80075750();
+s32 func_80075798();
+s32 func_8004EAD0(MsnMotion *arg0);
+void func_800766E0(MsnActor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, MsnVec *arg5, void (*arg6)());
+void func_801C4F44();
+extern u8 D_801C792C[];
+s32 func_800148E4(s32 arg0, s32 arg1, s32 arg2);
+extern MsnVec D_80039C78;
+s32 func_80073C2C();
+s32 func_801C5FCC(MsnActor *arg0);
+s32 func_80073714(MsnActor *arg0, s32 arg1);
+void func_800131D0(void *arg0, s32 arg1, s32 arg2, void *arg3);
+extern u8 D_801C79CC[];
+extern u16 D_801C79D0;
+extern MsnAreaFlags D_801D0B98[];
+void func_8001380C(void *arg0, u8 *arg1, s32 arg2, s32 arg3);
+void func_80072180(MsnArea *arg0);
+extern MsnFx D_801C79D4;
+extern MsnFx D_801C79D8;
+void func_800869F0(s32 arg0, MsnVec *arg1, s32 arg2, s32 arg3, MsnFx *arg4);
+void func_800873F8(MsnObj *arg0, MsnVec *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+void func_80087798(s32 arg0, MsnVec *arg1, MsnFxArg *arg2, s32 arg3, s32 arg4);
+
 #endif /* FDAT084_H */
+extern MsnFire gMsnTurretShot; /* the turret's shot (c_syms) */
+typedef struct Blk801C79DC {
+    u8 unk0[0x4];
+} Blk801C79DC;
+void func_8008A80C(void);
+extern s32 D_801C7A00;
+extern Blk801C79DC D_801C79DC[8];
+extern Blk801C79DC D_8008DCC4[8];
+extern s32 D_801E8B6C;
+extern s32 D_801AC81C;
+s32 rsin(s32 arg0);
+void func_80062860(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_8004D178(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);

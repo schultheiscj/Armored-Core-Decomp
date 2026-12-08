@@ -1,0 +1,5 @@
+gMsnNodes = 0x80198B08;
+gMsnKinds = 0x80198808;
+gMsnActors = 0x801A26B8;
+gMsnTurretShot = D_801CDDC4 + 0x24;
+D_801CE370 = D_801CE34C + 0x24;

@@ -1,0 +1,2 @@
+gMsnActors = 0x801A26B8;
+D_8019FAB8 = 0x8019FAB8;

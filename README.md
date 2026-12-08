@@ -1,6 +1,4 @@
 <p align="center">
-  <a href="https://nyen.cc/"><img src="https://nyen.cc/favicon.svg" alt="NYEN logo" width="56" height="56"></a>
-  <br>
   <sub>Powered by</sub>
   <br>
   <a href="https://nyen.cc/"><b>NYEN</b></a>
@@ -9,10 +7,16 @@
 # Armored Core Decompilation
 
 <!-- PROGRESS:BADGE -->
-![matched](https://img.shields.io/badge/matched-2483%2F5786%20(42.91%25)-1f6feb)
+![matched](doc/matched-badge.svg)
 <!-- /PROGRESS:BADGE -->
 ![build](https://img.shields.io/badge/build-byte--identical-2ea043)
 ![platform](https://img.shields.io/badge/platform-PS1%20(SCUS--94182)-8957e5)
+
+> **Fork notice.** This is a fork of [Wyrelade/Armored-Core-Decomp](https://github.com/Wyrelade/Armored-Core-Decomp).
+> Wyrelade created the project and did the work that made it possible: the setup, toolchain, build system,
+> headers and the first 2,483 matched functions. This branch adds matched C for the functions that were
+> left, on top of that foundation; lines changed from upstream are marked `/* fork: ... */`.
+> The badge and table count this branch. Upstream's figure at the fork point was 2,483 of 5,786 functions (42.91%).
 
 A **matching decompilation** of *Armored Core* (FromSoftware, 1997) for the Sony PlayStation.
 
@@ -39,26 +43,32 @@ moddable full-source tree.
 Bring-up is done. The executable, the four program overlays and the 58 mission overlays
 (57 unique; one pair is byte-identical and built once) are split, every unit
 relinks **byte-identical** from the split (C files with `INCLUDE_ASM` stubs plus data), the
-C compile pipeline is live, and the compiler is pinned. Matching has started.
+C compile pipeline is live, and the compiler is pinned.
+
+Matching is done on the progress scope: 5,784 of 5,786 functions are decompiled C (99.96% of the
+code by size), and every unit builds byte-identical. The other two, FDAT_201's `func_800B55E4` and
+`func_800B5618`, are hand-written assembly that no C compiles to. They are kept as assembly
+source (`ASM_SOURCE`) and counted as unmatched below.
 
 ### Progress by component
 
 <!-- PROGRESS:TABLE -->
 | Component | Functions | Matched | Progress |
 |---|---:|---:|---|
-| **Main executable** (`SCUS_941.82`, game code) | 147 | 88 | `▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱` 59.86% |
-| **Program overlays** (`FDAT.T`) | 2871 | 1156 | `▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱` 40.26% |
-| &nbsp;&nbsp;└ `FDAT_201` | 1091 | 635 | `▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱` 58.20% |
-| &nbsp;&nbsp;└ `FDAT_202` | 619 | 183 | `▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱` 29.56% |
-| &nbsp;&nbsp;└ `FDAT_203` | 579 | 167 | `▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱` 28.84% |
-| &nbsp;&nbsp;└ `FDAT_204` | 582 | 171 | `▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱` 29.38% |
-| **Mission overlays** (`FDAT.T`, 58 entries, 57 unique) | 2768 | 1239 | `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱` 44.76% |
+| **Main executable** (`SCUS_941.82`, game code) | 147 | 147 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% |
+| **Program overlays** (`FDAT.T`) | 2871 | 2869 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 99.93% |
+| &nbsp;&nbsp;└ `FDAT_201` | 1091 | 1089 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 99.82% |
+| &nbsp;&nbsp;└ `FDAT_202` | 619 | 619 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% |
+| &nbsp;&nbsp;└ `FDAT_203` | 579 | 579 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% |
+| &nbsp;&nbsp;└ `FDAT_204` | 582 | 582 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% |
+| **Mission overlays** (`FDAT.T`, 58 entries, 57 unique) | 2768 | 2768 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% |
 | PsyQ 3.7 libraries (`configs/USA/psyq_funcs.txt`, kept as asm, not counted) | 528 | | |
-| **Total** | 5786 | 2483 | `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱` 42.91% |
+| **Total** | 5786 | 5784 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 99.97% |
 <!-- /PROGRESS:TABLE -->
 
-Counts come from objdiff (`tools/progress_report.py`, published to decomp.dev by
-`.github/workflows/progress.yml`). The empty `jr ra` stubs splat already wrote as C count
+This branch's counts come from `tools/overall_progress.py`, on upstream's objdiff scope
+(`progress/report.json`). Upstream publishes its own counts to decomp.dev with `tools/progress_report.py`
+and `.github/workflows/progress.yml`. The empty `jr ra` stubs splat already wrote as C count
 as matched. PsyQ library code (528 functions, identified by signature, listed in
 `configs/USA/psyq_funcs.txt`) stays as asm and is excluded from the counts.
 
@@ -137,6 +147,8 @@ build/USA/out/FDAT_204.BIN: OK
 3. Verify with `python3 tools/build_ac.py`. Only `OK` for every file counts as done.
 
 ## Credits
+
+Original project by [Wyrelade](https://github.com/Wyrelade/Armored-Core-Decomp), whose decompilation this fork builds on.
 
 Workflow and toolchain derived from the Digimon World 2 and Parasite Eve 2 decomps.
 Compiler builds from [decompals/old-gcc](https://github.com/decompals/old-gcc) and the PsyQ

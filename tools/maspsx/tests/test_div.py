@@ -410,3 +410,71 @@ class TestDivExpansion(unittest.TestCase):
 
         clean_lines = strip_comments(res)
         self.assertEqual(expected_lines, clean_lines)
+
+
+class TestDivExpansionPerFunction(unittest.TestCase):
+    def test_div_expand_named_function_only(self):
+        lines = [
+            ".ent	f",
+            "f:",
+            "	div	$16,$16,$2",
+            ".end	f",
+            ".ent	g",
+            "g:",
+            "	div	$16,$16,$2",
+            ".end	g",
+        ]
+
+        mp = MaspsxProcessor(lines, expand_div_funcs=["f"])
+        res = strip_comments(mp.process_lines())
+
+        self.assertEqual(1, res.count("break\t0x7"))
+        self.assertEqual(1, res.count("break\t0x6"))
+        # g keeps the plain form, and so does the instruction after .end f
+        self.assertEqual(1, res.count("div\t$zero,$16,$2") - 1)
+
+    def test_div_expand_named_function_scope(self):
+        """g, and a division after `.end f`, keep the plain form; divu follows the same switch."""
+        lines = [
+            ".ent	f",
+            "f:",
+            "	divu	$16,$16,$2",
+            ".end	f",
+            "	div	$17,$17,$3",
+            ".ent	g",
+            "g:",
+            "	div	$18,$18,$4",
+            ".end	g",
+        ]
+
+        mp = MaspsxProcessor(lines, expand_div_funcs=["f"])
+        res = strip_comments(mp.process_lines())
+        end_f = res.index(".end\tf")
+
+        self.assertEqual(1, res[:end_f].count("break\t0x7"))
+        self.assertEqual(0, res[end_f:].count("break\t0x7"))
+        self.assertEqual(0, res.count("break\t0x6"))
+        self.assertIn("div\t$zero,$17,$3", res[end_f:])
+        self.assertIn("div\t$zero,$18,$4", res[end_f:])
+
+    def test_div_expand_global_flag_wins(self):
+        lines = [".ent	f", "f:", "	div	$16,$16,$2", ".end	f", ".ent	g", "g:", "	div	$16,$16,$2", ".end	g"]
+        mp = MaspsxProcessor(lines, expand_div=True, expand_div_funcs=["f"])
+        res = strip_comments(mp.process_lines())
+        self.assertEqual(2, res.count("break\t0x7"))
+
+
+class TestLoadImmediateDoublePairs(unittest.TestCase):
+    def test_even_registers_pair_with_next(self):
+        from maspsx import get_next_register
+
+        for n in range(2, 26, 2):
+            self.assertEqual(f"${n + 1}", get_next_register(f"${n}"))
+        for reg in ("$0", "$17", "$26", "$28", "$30"):
+            with self.assertRaises(AssertionError):
+                get_next_register(reg)
+
+    def test_li_d_saved_pair(self):
+        mp = MaspsxProcessor(["	li.d	$20,1.00000000000000000000e0"])
+        res = strip_comments(mp.process_lines())
+        self.assertEqual(["li\t$20,0x0", "lui\t$21,0x3FF0"], res)

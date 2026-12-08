@@ -1,0 +1,11 @@
+gRenderGlobal = 0x801A5F28;
+gCdState = 0x80041BBE;
+gSeq = 0x801D0B50;
+gPlayer = 0x80040FA0;
+gMsgQ = 0x801ED840;
+gViewAdj = 0x801ED790;
+D_801987EE = 0x801987EE;
+gHeapTop = 0x8019F520;
+gCdSyncCb = D_8008D924;
+D_8008DA04 = D_8008DA00 + 0x4;
+gMapObj = 0x80198B08;

@@ -1,0 +1,4 @@
+gMsnNodes = 0x80198B08;
+gMsnKinds = 0x80198808;
+gMsnActors = 0x801A26B8;
+D_8019FAB8 = 0x8019FAB8;
